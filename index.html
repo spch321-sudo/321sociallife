@@ -43,7 +43,7 @@ body.crOn .top{top:calc(40px + env(safe-area-inset-top));padding-top:10px}
 <div id="toast" class="toast"></div>
 <script>
 /* 321社交生活 · core (ES5) */
-var APPVER = '1.0.202610050829-gx10171750-gxa1019-vp1023-cr1031-ws3-fs1103-xz1103-au1103-xzm1103-rf1105-fw1105h-par1107-cs1109-nv1109-lg1111-ml1127-w52-st1205-bq1218-pn1220-gn1220bc-bg1221h-sp1222';
+var APPVER = '1.0.202610050829-gx10171750-gxa1019-vp1023-cr1031-ws3-fs1103-xz1103-au1103-xzm1103-rf1105-fw1105h-par1107-cs1109-nv1109-lg1111-ml1127-w52-st1205-bq1218-pn1220-gn1220bc-bg1221h-sp1222-pn1222';
 var KEY = 'sl321';
 var SVC = { xz: 'https://xiaozhi-proxy.spch321.workers.dev', tts: 'https://azure-tts.spch321.workers.dev', model: 'claude-sonnet-4-6' };
 var STAGES = [[1, 1, 8, 's1'], [2, 9, 21, 's2'], [3, 22, 30, 's3'], [4, 31, 44, 's4'], [5, 45, 52, 's5']];
@@ -6197,7 +6197,7 @@ var PRON321 = (function () {
   }
   /* std：'tw'（臺灣國語）或 'cn'（普通話）；voice：語音名稱（zh-TW-… / zh-CN-…）或語系 */
   /* 321-reading-pronunciation 2026-12-20：整詞同音字表（行 háng、撒、奧古斯督、楚女、長子→紫…），只改送去語音的字 */
-  var PRE321 = [[/[種种]地/g,'眾第'],[/看中/g,'看眾'],[/[處处]女/g,'楚女']].concat([[/同行/g,"同形"],
+  var PRE321 = [[/[種种]地/g,'眾第'],[/看中/g,'看眾'],[/[處处]女/g,'楚女']].concat([[/多行(?=神蹟|神迹|奇事|奇蹟|奇迹|不義|不义|善事)/g,'多形'],[/同行/g,"同形"],
  [/倒嚼/g,"倒叫"],
  [/切切/g,"怯怯"],
  [/(本|名|身|福|[緣缘])分/g,"$1份"],
