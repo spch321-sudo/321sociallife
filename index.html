@@ -43,7 +43,7 @@ body.crOn .top{top:calc(40px + env(safe-area-inset-top));padding-top:10px}
 <div id="toast" class="toast"></div>
 <script>
 /* 321社交生活 · core (ES5) */
-var APPVER = '1.0.202610050829-gx10171750-gxa1019-vp1023-cr1031-ws3-fs1103-xz1103-au1103-xzm1103-rf1105-fw1105h-par1107-cs1109-nv1109-lg1111-ml1127-w52-st1205-bq1218-pn1220-gn1220bc-bg1221h';
+var APPVER = '1.0.202610050829-gx10171750-gxa1019-vp1023-cr1031-ws3-fs1103-xz1103-au1103-xzm1103-rf1105-fw1105h-par1107-cs1109-nv1109-lg1111-ml1127-w52-st1205-bq1218-pn1220-gn1220bc-bg1221h-sp1222';
 var KEY = 'sl321';
 var SVC = { xz: 'https://xiaozhi-proxy.spch321.workers.dev', tts: 'https://azure-tts.spch321.workers.dev', model: 'claude-sonnet-4-6' };
 var STAGES = [[1, 1, 8, 's1'], [2, 9, 21, 's2'], [3, 22, 30, 's3'], [4, 31, 44, 's4'], [5, 45, 52, 's5']];
@@ -241,11 +241,17 @@ for (var j = 0; j < out.length; j++) { var s = out[j]; while (s.length > lim) { 
 return fin;
 }
 var AU = null, SPK = { on: false, pause: false, tok: 0, list: [], i: 0, title: '' };
-function audioEl() { if (!AU) { AU = new Audio(); AU.preload = 'auto'; AU.setAttribute('playsinline', ''); } return AU; }
+function audioEl() { if (!AU) { AU = new Audio(); AU.preload = 'auto'; AU.setAttribute('playsinline', ''); ttsApplyRate(AU); } return AU; }
+/* sp1222：真人語音一律以正常語速（+0%）向雲端合成，同一句話不論語速共用一份錄音與快取；
+   快慢改由本機 playbackRate 調整（音調不變）。倍率由 rateAttr() 解析，不硬編。 */
+function ttsPlayRate() { try { var p = parseFloat(rateAttr()), f = 1 + (isFinite(p) ? p : 0) / 100; return f > 0 ? f : 1; } catch (e) { return 1; } }
+function ttsApplyRate(a) {
+try { a = a || AU; if (!a) return; var f = ttsPlayRate(); a.defaultPlaybackRate = f; a.playbackRate = f; a.preservesPitch = true; a.webkitPreservesPitch = true; a.mozPreservesPitch = true; } catch (e) { }
+}
 /* rf1105（互動聖經 v2.60.0 朗讀升級）：音檔本機快取、雲端失敗回復（快速模式＋20 秒斷路器）、看門狗、睡前定時、鎖屏上下段 */
 var TTS_CACHE_NAME = 'tts-sl321', TTS_CACHE_MAX = 300, ttsDownUntil = 0, ttsWdT = 0, ttsSleep = { mode: 0, tm: 0, fade: 0 };
 function ttsKey(piece) {
-var s = voiceName() + '|' + rateAttr() + '|' + piece, h1 = 0x811c9dc5, h2 = 5381, i, c;
+var s = voiceName() + '|+0%|' + piece, h1 = 0x811c9dc5, h2 = 5381, i, c;
 for (i = 0; i < s.length; i++) { c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = (Math.imul(h2, 33) ^ c) >>> 0; }
 return location.origin + '/__tts/sl321/' + h1.toString(36) + h2.toString(36) + s.length.toString(36);
 }
@@ -274,7 +280,7 @@ x.setRequestHeader('Content-Type', 'application/json');
 function bad() { ttsDownUntil = Date.now() + 20000; fail(); }
 x.onload = function () { if (x.status === 200 && x.response && x.response.size >= 128) { ttsDownUntil = 0; ttsCachePut(key, x.response); ok(x.response); } else bad(); };
 x.onerror = x.ontimeout = bad;
-x.send(JSON.stringify({ voice: voiceName(), rate: rateAttr(), sil: 140, silc: 140, sile: 260, text: piece }));
+x.send(JSON.stringify({ voice: voiceName(), rate: '+0%', sil: 140, silc: 140, sile: 260, text: piece }));
 });
 }
 /* 看門狗：瀏覽器在背景／鎖屏悄悄丟掉 onended 時，依這一段實際長度保底往下一段推進 */
@@ -316,12 +322,12 @@ SPK.i = k; drawSpk(); get(k); get(k + 1); get(k + 2);
 var b = blobs[k]; if (!b || b === 'p') return;
 ttsWd(0);
 if (b === 'x') return sayChunk(k);
-var a = audioEl(); a.src = URL.createObjectURL(b);
+var a = audioEl(); ttsApplyRate(a); a.src = URL.createObjectURL(b); ttsApplyRate(a);
 function nx() { ttsWd(0); if (my === SPK.tok) playAt(k + 1); }
 a.onended = nx;
 a.onerror = function () { ttsWd(0); if (my === SPK.tok) { blobs[k] = 'x'; sayChunk(k); } };
-a.ontimeupdate = function () { var d = a.duration; if (my === SPK.tok && d && isFinite(d) && d > 0) ttsWd(Math.max(3000, (d - a.currentTime) * 1000 + 5000), nx); };
-ttsWd(Math.min(120000, Math.max(15000, chunks[k].length * 480 + 10000)), nx);
+a.ontimeupdate = function () { var d = a.duration; if (my === SPK.tok && d && isFinite(d) && d > 0) ttsWd(Math.max(3000, (d - a.currentTime) * 1000 / ttsPlayRate() + 5000), nx); };
+ttsWd(Math.min(120000, Math.max(15000, chunks[k].length * 480 / ttsPlayRate() + 10000)), nx);
 var pr = a.play(); if (pr && pr['catch']) pr['catch'](function () { });
 }
 get(0); get(1);
@@ -1343,7 +1349,7 @@ h += '<div class="card"><p class="eyebrow">' + esc(T('voice')) + '</p><label cla
 var vs = VOICES[L()];
 for (var v = 0; v < vs.length; v++) h += '<option value="' + vs[v][0] + '"' + (voiceName() === vs[v][1] ? ' selected' : '') + '>' + esc(T('v_' + vs[v][0])) + '</option>';
 h += '</select><p class="eyebrow" style="margin-top:12px">' + esc(T('rate')) + '</p><div class="seg">';
-for (var r = -2; r <= 2; r++) h += '<button class="' + (S.set.rate === r ? 'on' : '') + '" onclick="S.set.rate=' + r + ';save();render()">' + (r > 0 ? '+' : '') + r + '</button>';
+for (var r = -2; r <= 2; r++) h += '<button class="' + (S.set.rate === r ? 'on' : '') + '" onclick="S.set.rate=' + r + ';save();ttsApplyRate();render()">' + (r > 0 ? '+' : '') + r + '</button>';
 h += '</div><button class="btn sm" onclick="speak(T(\'testVoice\'),T(\'voice\'))">🔊 ' + esc(T('test')) + '</button></div>';
 h += '<div class="card"><p class="eyebrow">' + esc(T('howUse')) + '</p><select onchange="S.mode=this.value;save()">';
 var ms = ['self', 'group', 'church', 'air'];
@@ -7075,6 +7081,6 @@ window.GXA_FACTORY();
 <script src="xzm.js?v=xzm1103"></script>
 <script src="xzpar.js?v=1"></script>
 <script>try{XZM.install(XZM.preset.mix2());}catch(e){}</script>
-<script src="bgm321.js?v=bg1221h"></script>
+<script src="bgm321.js?v=bg1221h-sp1222"></script>
 </body>
 </html>

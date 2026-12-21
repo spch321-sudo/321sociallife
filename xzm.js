@@ -1382,7 +1382,7 @@ XZM.preset.mix2 = function (o) {
         }
         /* azure：同一個 audio、點擊當下用靜音 wav 解鎖（這個函式就是在點擊裡同步呼叫的）*/
         a = g(function () { return audioEl(); }, null);
-        if (a) { try { a.onended = null; a.onerror = null; a.src = SIL; var pr = a.play(); if (pr && pr['catch']) pr['catch'](function () { }); } catch (e) { } }
+        if (a) { try { a.onended = null; a.onerror = null; try { ttsApplyRate(a); } catch (e0) { } a.src = SIL; var pr = a.play(); if (pr && pr['catch']) pr['catch'](function () { }); } catch (e) { } }
         function get(k) {
           if (k >= n || blobs[k]) return;
           blobs[k] = 'p';
@@ -1412,7 +1412,9 @@ XZM.preset.mix2 = function (o) {
           url = URL.createObjectURL(b);
           au.onended = function () { if (stillMine()) playAt(k + 1); };
           au.onerror = function () { if (stillMine()) playAt(k + 1); };
+          try { ttsApplyRate(au); } catch (e0) { }   /* sp1222 */
           au.src = url;
+          try { ttsApplyRate(au); } catch (e0) { }
           var p = au.play(); if (p && p['catch']) p['catch'](function () { if (stillMine()) playAt(k + 1); });
         }
         SPK.go = function (k) { played[k] = 0; try { audioEl().pause(); } catch (e) { } playAt(k); };
