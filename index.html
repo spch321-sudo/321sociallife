@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head><script>(function(){try{var q=location.search,m=q.match(/[?&]join=([A-Za-z0-9]{6})/);if(m){sessionStorage.setItem('cr_j',JSON.stringify({j:m[1],s:/[?&]screen=1/.test(q)?1:0,t:Date.now()}));}else{var o=JSON.parse(sessionStorage.getItem('cr_j')||'null');if(o&&Date.now()-o.t<20000){history.replaceState(null,'',location.pathname+'?join='+o.j+(o.s?'&screen=1':'')+location.hash);}}if(/[?&]screen=1/.test(location.search))window.CR_SCREEN=true;}catch(e){}})();</script>
+<head>
+<script>/* xc321-native：裝置語音，中文優先曉辰 */(function(){try{var ss=window.speechSynthesis;if(!ss||ss.__xc)return;var sp=ss.speak.bind(ss);ss.__xc=1;ss.speak=function(u){try{if(u&&!u.voice&&/^zh/i.test(u.lang||'')){var vs=ss.getVoices()||[];for(var i=0;i<vs.length;i++){if(/曉辰|晓辰|Xiaochen/i.test(vs[i].name||'')){u.voice=vs[i];u.lang=vs[i].lang||u.lang;break;}}}}catch(e){}return sp(u);};}catch(e){}})();</script>
+<script>(function(){try{var q=location.search,m=q.match(/[?&]join=([A-Za-z0-9]{6})/);if(m){sessionStorage.setItem('cr_j',JSON.stringify({j:m[1],s:/[?&]screen=1/.test(q)?1:0,t:Date.now()}));}else{var o=JSON.parse(sessionStorage.getItem('cr_j')||'null');if(o&&Date.now()-o.t<20000){history.replaceState(null,'',location.pathname+'?join='+o.j+(o.s?'&screen=1':'')+location.hash);}}if(/[?&]screen=1/.test(location.search))window.CR_SCREEN=true;}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=5">
 <meta name="theme-color" content="#16306E">
@@ -43,7 +45,7 @@ body.crOn .top{top:calc(40px + env(safe-area-inset-top));padding-top:10px}
 <div id="toast" class="toast"></div>
 <script>
 /* 321社交生活 · core (ES5) */
-var APPVER = '1.0.202610050829-gx10171750-gxa1019-vp1023-cr1031-ws3-fs1103-xz1103-au1103-xzm1103-rf1105-fw1105h-par1107-cs1109-nv1109-lg1111-ml1127-w52-st1205-bq1218-pn1220-gn1220bc-bg1221h-sp1222-pn1222';
+var APPVER = '1.0.202610050829-gx10171750-gxa1019-vp1023-cr1031-ws3-fs1103-xz1103-au1103-xzm1103-rf1105-fw1105h-par1107-cs1109-nv1109-lg1111-ml1127-w52-st1205-bq1218-pn1220-gn1220bc-bg1221h-sp1222-pn1222-xc1224';
 var KEY = 'sl321';
 var SVC = { xz: 'https://xiaozhi-proxy.spch321.workers.dev', tts: 'https://azure-tts.spch321.workers.dev', model: 'claude-sonnet-4-6' };
 var STAGES = [[1, 1, 8, 's1'], [2, 9, 21, 's2'], [3, 22, 30, 's3'], [4, 31, 44, 's4'], [5, 45, 52, 's5']];
@@ -213,7 +215,7 @@ ja: [['keita', 'ja-JP-KeitaNeural'], ['nanami', 'ja-JP-NanamiNeural']],
 id: [['ardi', 'id-ID-ArdiNeural'], ['gadis', 'id-ID-GadisNeural']],
 ceb: [['angelo', 'fil-PH-AngeloNeural'], ['blessica', 'fil-PH-BlessicaNeural']]
 };
-function voiceName() { var vs = VOICES[L()], k = S.set.voice; for (var i = 0; i < vs.length; i++) if (vs[i][0] === k) return vs[i][1]; return vs[0][1]; }
+function voiceName() { var vs = VOICES[L()], k = S.set.xv ? S.set.voice : 'xiaochen', i; for (i = 0; i < vs.length; i++) if (vs[i][0] === k) return vs[i][1]; for (i = 0; i < vs.length; i++) if (vs[i][0] === 'xiaochen') return vs[i][1]; return vs[0][1]; }   /* 預設朗讀聲音：曉辰；自己選過（xv）才照選擇 */
 function rateAttr() { return (S.set.rate >= 0 ? '+' : '') + (S.set.rate * 5) + '%'; }
 function cnNum(n) {
 n = parseInt(n, 10); var d = '零一二三四五六七八九';
@@ -1345,7 +1347,7 @@ var th = [['', T('auto')], ['light', T('light')], ['dark', T('dark')]];
 for (var t = 0; t < th.length; t++) h += '<button class="' + (S.set.theme === th[t][0] ? 'on' : '') + '" onclick="S.set.theme=\'' + th[t][0] + '\';save();render()">' + esc(th[t][1]) + '</button>';
 h += '</div></div>';
 h += '<div class="card"><p class="eyebrow">' + esc(T('xz')) + '</p>' + XZ2.settingsHtml() + '</div>';
-h += '<div class="card"><p class="eyebrow">' + esc(T('voice')) + '</p><label class="chk"><input type="checkbox" ' + (S.set.human ? 'checked' : '') + ' onchange="S.set.human=this.checked?1:0;save()">' + esc(T('humanVoice')) + '</label><select style="margin-top:10px" onchange="S.set.voice=this.value;save()">';
+h += '<div class="card"><p class="eyebrow">' + esc(T('voice')) + '</p><label class="chk"><input type="checkbox" ' + (S.set.human ? 'checked' : '') + ' onchange="S.set.human=this.checked?1:0;save()">' + esc(T('humanVoice')) + '</label><select style="margin-top:10px" onchange="S.set.voice=this.value;S.set.xv=1;save()">';
 var vs = VOICES[L()];
 for (var v = 0; v < vs.length; v++) h += '<option value="' + vs[v][0] + '"' + (voiceName() === vs[v][1] ? ' selected' : '') + '>' + esc(T('v_' + vs[v][0])) + '</option>';
 h += '</select><p class="eyebrow" style="margin-top:12px">' + esc(T('rate')) + '</p><div class="seg">';
